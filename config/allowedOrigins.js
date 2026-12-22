@@ -6,6 +6,7 @@ require('dotenv').config();
 const devOrigins = [
   'http://localhost:3000', // Localhost for frontend development
   'http://localhost:8080', // Localhost for API development/testing
+  'http://localhost:5173', // Vite development server
 ];
 
 const prodOrigins = [

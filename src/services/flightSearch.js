@@ -4,12 +4,14 @@ export function filterFlights(flights, { origin = '', destination = '', date = '
 
   return flights.filter(flight => {
     const departure = new Date(flight.departureTime);
-    const departureDate = Number.isNaN(departure.getTime())
+    const departureValid = !Number.isNaN(departure.getTime()) && departure.getTime() > Date.now();
+    const departureDate = !departureValid
       ? ''
       : `${departure.getFullYear()}-${String(departure.getMonth() + 1).padStart(2, '0')}-${String(departure.getDate()).padStart(2, '0')}`;
     return (!normalizedOrigin || flight.origin?.toLowerCase().includes(normalizedOrigin)) &&
       (!normalizedDestination || flight.destination?.toLowerCase().includes(normalizedDestination)) &&
       (!date || departureDate === date) &&
+      departureValid &&
       Number(flight.seatsAvailable) > 0;
   }).sort((a, b) => new Date(a.departureTime) - new Date(b.departureTime));
 }

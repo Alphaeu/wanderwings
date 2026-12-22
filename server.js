@@ -16,13 +16,24 @@ const loyaltyRoutes = require('./routes/loyaltyRoutes'); // New
 const customerSupportRoutes = require('./routes/customerSupportRoutes'); // New
 const trendingDestinationsRoutes = require('./routes/trendingDestinationsRoutes'); // New
 const { corsOptions } = require('./config/corsOptions');
+const { apiLimiter } = require('./middleware/rateLimit');
 
 dotenv.config();
 
 const app = express();
+const corsMiddleware = cors(corsOptions);
 
-// Apply CORS middleware
-app.use(cors(corsOptions));  // Ensure `corsOptions` is correctly defined in './config/corsOptions'
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (origin) {
+    try {
+      if (new URL(origin).host === req.get('host')) return next();
+    } catch {
+      return corsMiddleware(req, res, next);
+    }
+  }
+  return corsMiddleware(req, res, next);
+});
 
 // Connect to Database
 connectDB();
@@ -45,7 +56,7 @@ app.use('/api/trending-destinations', trendingDestinationsRoutes); // New
 
 const frontendDirectory = path.join(__dirname, 'dist');
 app.use(express.static(frontendDirectory));
-app.get('*', (req, res, next) => {
+app.get('*', apiLimiter, (req, res, next) => {
   if (req.path.startsWith('/api/')) return next();
   res.sendFile(path.join(frontendDirectory, 'index.html'), error => {
     if (error) next();
