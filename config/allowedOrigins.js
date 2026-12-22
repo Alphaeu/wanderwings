@@ -21,7 +21,7 @@ const allowedOrigins = isProduction ? prodOrigins : devOrigins;
 
 // Additional dynamic origins go here
 if (process.env.ALLOWED_ORIGINS) {
-  allowedOrigins.push(...process.env.ALLOWED_ORIGINS.split(','));
+  allowedOrigins.push(...process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim()).filter(Boolean));
 }
 
 module.exports = allowedOrigins;

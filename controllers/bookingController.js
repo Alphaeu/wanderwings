@@ -5,14 +5,14 @@ const Flight = require('../models/Flight');
 // Create a new booking
 exports.createBooking = async (req, res) => {
   try {
-    const { flightId, userId, seatNumber } = req.body;
+    const { flightId, seatNumber } = req.body;
 
     const flight = await Flight.findById(flightId);
     if (!flight) {
       return res.status(404).json({ msg: 'Flight not found' });
     }
 
-    const booking = new Booking({ flightId, userId, seatNumber });
+    const booking = new Booking({ flight: flightId, user: req.user._id, seatNumber });
     await booking.save();
     res.status(201).json(booking);
   } catch (err) {
@@ -24,7 +24,11 @@ exports.createBooking = async (req, res) => {
 // Get a booking by its ID
 exports.getBookingById = async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id).populate('flightId');
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.user = req.user._id;
+    }
+    const booking = await Booking.findOne(query).populate('flight');
     if (!booking) {
       return res.status(404).json({ msg: 'Booking not found' });
     }
@@ -38,7 +42,10 @@ exports.getBookingById = async (req, res) => {
 // Get all bookings for a specific user
 exports.getUserBookings = async (req, res) => {
   try {
-    const bookings = await Booking.find({ userId: req.params.userId }).populate('flightId');
+    if (req.user.role !== 'admin' && req.user.id !== req.params.userId) {
+      return res.status(403).json({ msg: 'Not authorized to access these bookings' });
+    }
+    const bookings = await Booking.find({ user: req.params.userId }).populate('flight');
     res.json(bookings);
   } catch (err) {
     console.error(err.message);
@@ -51,7 +58,11 @@ exports.updateBooking = async (req, res) => {
   try {
     const { seatNumber } = req.body;
 
-    const booking = await Booking.findById(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.user = req.user._id;
+    }
+    const booking = await Booking.findOne(query);
     if (!booking) {
       return res.status(404).json({ msg: 'Booking not found' });
     }
@@ -69,7 +80,11 @@ exports.updateBooking = async (req, res) => {
 // Cancel a booking
 exports.cancelBooking = async (req, res) => {
   try {
-    const booking = await Booking.findByIdAndRemove(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.user = req.user._id;
+    }
+    const booking = await Booking.findOneAndDelete(query);
     if (!booking) {
       return res.status(404).json({ msg: 'Booking not found' });
     }

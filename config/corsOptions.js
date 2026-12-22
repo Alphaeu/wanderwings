@@ -1,5 +1,5 @@
 // ./config/corsOptions.js
-const allowedOrigins = ['https://easy-travel-frontend.netlify.app'];
+const allowedOrigins = require('./allowedOrigins');
 
 const corsOptions = {
   origin: (origin, callback) => {

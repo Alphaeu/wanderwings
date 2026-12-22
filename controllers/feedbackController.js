@@ -41,7 +41,7 @@ const deleteFeedback = async (id) => {
 // Function to update feedback
 const updateFeedback = async (id, data) => {
   try {
-    return await Feedback.findByIdAndUpdate(id, data, { new: true });
+    return await Feedback.findByIdAndUpdate(id, data, { new: true, runValidators: true });
   } catch (err) {
     throw new Error('Error updating feedback: ' + err.message);
   }

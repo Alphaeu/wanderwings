@@ -1,5 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const { protect, authorize } = require('../middleware/auth');
+
+router.use(protect);
 
 // Import your feedback controller functions
 const {
@@ -13,7 +16,7 @@ const {
 // Route to submit feedback
 router.post('/submit', async (req, res) => {
   try {
-    const feedback = await submitFeedback(req.body);
+    const feedback = await submitFeedback({ ...req.body, userId: req.user._id });
     res.status(201).json(feedback);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -21,7 +24,7 @@ router.post('/submit', async (req, res) => {
 });
 
 // Route to get all feedback
-router.get('/', async (req, res) => {
+router.get('/', authorize('admin'), async (req, res) => {
   try {
     const feedbackList = await getFeedback();
     res.status(200).json(feedbackList);
@@ -37,6 +40,9 @@ router.get('/:id', async (req, res) => {
     if (!feedback) {
       return res.status(404).json({ error: 'Feedback not found' });
     }
+    if (req.user.role !== 'admin' && feedback.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ error: 'Not authorized to access this feedback' });
+    }
     res.status(200).json(feedback);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -46,6 +52,13 @@ router.get('/:id', async (req, res) => {
 // Route to delete feedback
 router.delete('/:id', async (req, res) => {
   try {
+    const feedback = await getFeedbackById(req.params.id);
+    if (!feedback) {
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
+    if (req.user.role !== 'admin' && feedback.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ error: 'Not authorized to modify this feedback' });
+    }
     const result = await deleteFeedback(req.params.id);
     if (result.deletedCount === 0) {
       return res.status(404).json({ error: 'Feedback not found' });
@@ -59,7 +72,15 @@ router.delete('/:id', async (req, res) => {
 // Route to update feedback
 router.put('/:id', async (req, res) => {
   try {
-    const feedback = await updateFeedback(req.params.id, req.body);
+    const currentFeedback = await getFeedbackById(req.params.id);
+    if (!currentFeedback) {
+      return res.status(404).json({ error: 'Feedback not found' });
+    }
+    if (req.user.role !== 'admin' && currentFeedback.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ error: 'Not authorized to modify this feedback' });
+    }
+    const { message, rating } = req.body;
+    const feedback = await updateFeedback(req.params.id, { message, rating });
     if (!feedback) {
       return res.status(404).json({ error: 'Feedback not found' });
     }

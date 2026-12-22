@@ -20,8 +20,7 @@ exports.addLoyaltyPoints = async (req, res) => {
   try {
     const { userId, points } = req.body;
 
-    // Validate input
-    if (!userId || !points || points <= 0) {
+    if (!userId || !Number.isSafeInteger(points) || points <= 0) {
       return res.status(400).json({ msg: 'Invalid input' });
     }
 
@@ -32,7 +31,7 @@ exports.addLoyaltyPoints = async (req, res) => {
 
     user.loyaltyPoints += points;
     await user.save();
-    res.json({ msg: 'Loyalty points added', user });
+    res.json({ msg: 'Loyalty points added', userId: user._id, loyaltyPoints: user.loyaltyPoints });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
@@ -42,14 +41,14 @@ exports.addLoyaltyPoints = async (req, res) => {
 // Redeem loyalty points from a user's account
 exports.redeemLoyaltyPoints = async (req, res) => {
   try {
-    const { userId, points } = req.body;
+    const requestedUserId = req.user.role === 'admin' ? req.body.userId : req.user._id;
+    const { points } = req.body;
 
-    // Validate input
-    if (!userId || !points || points <= 0) {
+    if (!requestedUserId || !Number.isSafeInteger(points) || points <= 0) {
       return res.status(400).json({ msg: 'Invalid input' });
     }
 
-    const user = await User.findById(userId);
+    const user = await User.findById(requestedUserId);
     if (!user) {
       return res.status(404).json({ msg: 'User not found' });
     }
@@ -60,7 +59,7 @@ exports.redeemLoyaltyPoints = async (req, res) => {
 
     user.loyaltyPoints -= points;
     await user.save();
-    res.json({ msg: 'Loyalty points redeemed', user });
+    res.json({ msg: 'Loyalty points redeemed', userId: user._id, loyaltyPoints: user.loyaltyPoints });
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
@@ -70,7 +69,7 @@ exports.redeemLoyaltyPoints = async (req, res) => {
 // Get a user's loyalty status
 exports.getUserLoyaltyStatus = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.user.role === 'admin' ? req.params.userId : req.user._id;
 
     const user = await User.findById(userId);
     if (!user) {

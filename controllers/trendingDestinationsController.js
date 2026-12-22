@@ -39,7 +39,7 @@ exports.updateTrendingDestination = async (req, res) => {
     const updatedDestination = await TrendingDestination.findByIdAndUpdate(
       id,
       { name, location, popularityScore },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!updatedDestination) {

@@ -116,6 +116,12 @@ WonderWings is a comprehensive airline travel portal designed to provide a seaml
 
 2. Open your browser and navigate to http://localhost:3000.
 
+### Payment Configuration
+Flight prices are charged in `PAYMENT_CURRENCY` (defaults to `KES`). Configure the relevant provider settings before enabling payments:
+- Stripe: `STRIPE_SECRET_KEY`
+- PayPal: `PAYPAL_MODE`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_RETURN_URL`, and `PAYPAL_CANCEL_URL`
+- M-Pesa: `MPESA_ENV`, `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, and a registered HTTPS `MPESA_CALLBACK_URL`
+
 ## Contributing
 Please see the CONTRIBUTING.md for guidelines on how to contribute to this project.
 

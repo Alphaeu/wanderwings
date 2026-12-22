@@ -5,6 +5,7 @@ const {
   updateTrendingDestination,
   deleteTrendingDestination
 } = require('../controllers/trendingDestinationsController');
+const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -12,12 +13,12 @@ const router = express.Router();
 router.get('/', getTrendingDestinations);
 
 // Route to add a new trending destination
-router.post('/', addTrendingDestination);
+router.post('/', protect, authorize('admin'), addTrendingDestination);
 
 // Route to update an existing trending destination
-router.put('/:id', updateTrendingDestination);
+router.put('/:id', protect, authorize('admin'), updateTrendingDestination);
 
 // Route to delete a trending destination
-router.delete('/:id', deleteTrendingDestination);
+router.delete('/:id', protect, authorize('admin'), deleteTrendingDestination);
 
 module.exports = router;

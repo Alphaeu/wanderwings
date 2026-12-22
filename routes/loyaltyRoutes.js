@@ -13,7 +13,7 @@ const router = express.Router();
 router.get('/', protect, getLoyaltyProgram);
 
 // Route to add loyalty points to a user's account
-router.post('/add-points', protect, authorize('admin', 'user'), addLoyaltyPoints);
+router.post('/add-points', protect, authorize('admin'), addLoyaltyPoints);
 
 // Route to redeem loyalty points
 router.post('/redeem', protect, authorize('admin', 'user'), redeemLoyaltyPoints);

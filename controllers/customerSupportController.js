@@ -3,12 +3,12 @@ const Ticket = require('../models/Ticket');
 // Create a new support ticket
 exports.createTicket = async (req, res) => {
   try {
-    const { subject, description, userId } = req.body;
+    const { subject, description } = req.body;
 
     const ticket = new Ticket({
       subject,
       description,
-      userId,
+      userId: req.user._id,
       status: 'open'
     });
 
@@ -23,7 +23,11 @@ exports.createTicket = async (req, res) => {
 // Get a support ticket by its ID
 exports.getTicketById = async (req, res) => {
   try {
-    const ticket = await Ticket.findById(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.userId = req.user._id;
+    }
+    const ticket = await Ticket.findOne(query);
     if (!ticket) {
       return res.status(404).json({ msg: 'Ticket not found' });
     }
@@ -37,6 +41,9 @@ exports.getTicketById = async (req, res) => {
 // Get all tickets for a specific user
 exports.getUserTickets = async (req, res) => {
   try {
+    if (req.user.role !== 'admin' && req.user.id !== req.params.userId) {
+      return res.status(403).json({ msg: 'Not authorized to access these tickets' });
+    }
     const tickets = await Ticket.find({ userId: req.params.userId });
     res.json(tickets);
   } catch (err) {
@@ -50,14 +57,20 @@ exports.updateTicket = async (req, res) => {
   try {
     const { subject, description, status } = req.body;
 
-    const ticket = await Ticket.findById(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.userId = req.user._id;
+    }
+    const ticket = await Ticket.findOne(query);
     if (!ticket) {
       return res.status(404).json({ msg: 'Ticket not found' });
     }
 
     ticket.subject = subject || ticket.subject;
     ticket.description = description || ticket.description;
-    ticket.status = status || ticket.status;
+    if (req.user.role === 'admin' && status) {
+      ticket.status = status;
+    }
 
     await ticket.save();
     res.json(ticket);
@@ -70,7 +83,11 @@ exports.updateTicket = async (req, res) => {
 // Delete a support ticket
 exports.deleteTicket = async (req, res) => {
   try {
-    const ticket = await Ticket.findByIdAndRemove(req.params.id);
+    const query = { _id: req.params.id };
+    if (req.user.role !== 'admin') {
+      query.userId = req.user._id;
+    }
+    const ticket = await Ticket.findOneAndDelete(query);
     if (!ticket) {
       return res.status(404).json({ msg: 'Ticket not found' });
     }

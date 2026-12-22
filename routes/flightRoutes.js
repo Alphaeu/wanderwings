@@ -1,12 +1,12 @@
 const express = require('express');
 const { createFlight, getFlights, getFlight, updateFlight, deleteFlight } = require('../controllers/flightController');
-const authMiddleware = require('../middleware/authMiddleware');
+const { protect, authorize } = require('../middleware/auth');
 const router = express.Router();
 
-router.post('/', authMiddleware, createFlight);
+router.post('/', protect, authorize('admin'), createFlight);
 router.get('/', getFlights);
 router.get('/:id', getFlight);
-router.put('/:id', authMiddleware, updateFlight);
-router.delete('/:id', authMiddleware, deleteFlight);
+router.put('/:id', protect, authorize('admin'), updateFlight);
+router.delete('/:id', protect, authorize('admin'), deleteFlight);
 
 module.exports = router;
