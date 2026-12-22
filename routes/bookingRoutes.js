@@ -7,8 +7,10 @@ const {
     cancelBooking 
 } = require('../controllers/bookingController'); 
 const { protect, authorize } = require('../middleware/auth');
+const { apiLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
+router.use(apiLimiter);
 
 // Route to create a new booking
 router.post('/', protect, createBooking);

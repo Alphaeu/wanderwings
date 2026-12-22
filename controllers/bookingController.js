@@ -1,11 +1,16 @@
 // ../controllers/bookingController.js
 const Booking = require('../models/Booking');
 const Flight = require('../models/Flight');
+const isMongoId = require('../utils/isMongoId');
 
 // Create a new booking
 exports.createBooking = async (req, res) => {
   try {
     const { flightId, seatNumber } = req.body;
+
+    if (!isMongoId(flightId)) {
+      return res.status(400).json({ msg: 'Invalid flight ID' });
+    }
 
     const flight = await Flight.findById(flightId);
     if (!flight) {

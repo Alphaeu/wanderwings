@@ -1,5 +1,6 @@
 const LoyaltyProgram = require('../models/LoyaltyProgram');
 const User = require('../models/User');
+const isMongoId = require('../utils/isMongoId');
 
 // Get details of the loyalty program
 exports.getLoyaltyProgram = async (req, res) => {
@@ -20,7 +21,7 @@ exports.addLoyaltyPoints = async (req, res) => {
   try {
     const { userId, points } = req.body;
 
-    if (!userId || !Number.isSafeInteger(points) || points <= 0) {
+    if (!isMongoId(userId) || !Number.isSafeInteger(points) || points <= 0) {
       return res.status(400).json({ msg: 'Invalid input' });
     }
 
@@ -41,10 +42,10 @@ exports.addLoyaltyPoints = async (req, res) => {
 // Redeem loyalty points from a user's account
 exports.redeemLoyaltyPoints = async (req, res) => {
   try {
-    const requestedUserId = req.user.role === 'admin' ? req.body.userId : req.user._id;
+    const requestedUserId = req.user.role === 'admin' ? req.body.userId : req.user._id.toString();
     const { points } = req.body;
 
-    if (!requestedUserId || !Number.isSafeInteger(points) || points <= 0) {
+    if (!isMongoId(requestedUserId) || !Number.isSafeInteger(points) || points <= 0) {
       return res.status(400).json({ msg: 'Invalid input' });
     }
 
@@ -69,8 +70,11 @@ exports.redeemLoyaltyPoints = async (req, res) => {
 // Get a user's loyalty status
 exports.getUserLoyaltyStatus = async (req, res) => {
   try {
-    const userId = req.user.role === 'admin' ? req.params.userId : req.user._id;
+    const userId = req.user.role === 'admin' ? req.params.userId : req.user._id.toString();
 
+    if (!isMongoId(userId)) {
+      return res.status(400).json({ msg: 'Invalid user ID' });
+    }
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ msg: 'User not found' });

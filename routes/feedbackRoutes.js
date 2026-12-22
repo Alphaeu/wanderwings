@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const { protect, authorize } = require('../middleware/auth');
+const { apiLimiter } = require('../middleware/rateLimit');
 
-router.use(protect);
+router.use(apiLimiter, protect);
 
 // Import your feedback controller functions
 const {

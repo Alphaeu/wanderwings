@@ -5,10 +5,12 @@ const {
   processMpesaPayment,
 } = require('../controllers/paymentController');
 const { protect } = require('../middleware/auth');
+const { apiLimiter, paymentLimiter } = require('../middleware/rateLimit');
 const router = express.Router();
+router.use(apiLimiter);
 
-router.post('/stripe', protect, processStripePayment);
-router.post('/paypal', protect, processPaypalPayment);
-router.post('/mpesa', protect, processMpesaPayment);
+router.post('/stripe', paymentLimiter, protect, processStripePayment);
+router.post('/paypal', paymentLimiter, protect, processPaypalPayment);
+router.post('/mpesa', paymentLimiter, protect, processMpesaPayment);
 
 module.exports = router;

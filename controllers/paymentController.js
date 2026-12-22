@@ -6,6 +6,7 @@ const axios = require('axios');
 const moment = require('moment');
 const base64 = require('base-64');
 const Booking = require('../models/Booking');
+const isMongoId = require('../utils/isMongoId');
 const PAYMENT_CURRENCY = (process.env.PAYMENT_CURRENCY || 'KES').toUpperCase();
 const MPESA_BASE_URL = process.env.MPESA_ENV === 'production'
   ? 'https://api.safaricom.co.ke'
@@ -18,6 +19,11 @@ paypal.configure({
 });
 
 const getBookingForPayment = async (req, res) => {
+  if (!isMongoId(req.body.bookingId)) {
+    res.status(400).json({ message: 'Invalid booking ID' });
+    return null;
+  }
+
   const booking = await Booking.findOne({
     _id: req.body.bookingId,
     user: req.user._id,

@@ -6,6 +6,7 @@ const {
   getUserLoyaltyStatus
 } = require('../controllers/loyaltyController');
 const { protect, authorize } = require('../middleware/auth');
+const { apiLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -13,10 +14,10 @@ const router = express.Router();
 router.get('/', protect, getLoyaltyProgram);
 
 // Route to add loyalty points to a user's account
-router.post('/add-points', protect, authorize('admin'), addLoyaltyPoints);
+router.post('/add-points', apiLimiter, protect, authorize('admin'), addLoyaltyPoints);
 
 // Route to redeem loyalty points
-router.post('/redeem', protect, authorize('admin', 'user'), redeemLoyaltyPoints);
+router.post('/redeem', apiLimiter, protect, authorize('admin', 'user'), redeemLoyaltyPoints);
 
 // Route to get a user's loyalty status
 router.get('/status/:userId', protect, getUserLoyaltyStatus);

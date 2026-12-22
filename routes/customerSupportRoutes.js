@@ -1,8 +1,10 @@
 const express = require('express');
 const { createTicket, getTicketById, getUserTickets, updateTicket, deleteTicket } = require('../controllers/customerSupportController');
 const { protect, authorize } = require('../middleware/auth');
+const { apiLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
+router.use(apiLimiter);
 
 // Route to create a new support ticket
 router.post('/', protect, createTicket);
