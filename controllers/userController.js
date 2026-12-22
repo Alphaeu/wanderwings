@@ -35,7 +35,7 @@ exports.updateProfile = async (req, res) => {
 // Delete user account
 exports.deleteAccount = async (req, res) => {
   try {
-    await User.findByIdAndRemove(req.user.id);
+    await User.findByIdAndDelete(req.user.id);
     res.json({ msg: 'User deleted' });
   } catch (err) {
     console.error(err.message);

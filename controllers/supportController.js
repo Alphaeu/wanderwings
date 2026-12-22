@@ -54,7 +54,7 @@ exports.updateSupportTicket = async (req, res) => {
 // Delete a support ticket
 exports.deleteSupportTicket = async (req, res) => {
   try {
-    const supportTicket = await SupportTicket.findByIdAndRemove(req.params.id);
+    const supportTicket = await SupportTicket.findByIdAndDelete(req.params.id);
     if (!supportTicket) {
       return res.status(404).json({ msg: 'Support ticket not found' });
     }

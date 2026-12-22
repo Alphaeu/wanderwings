@@ -58,7 +58,7 @@ exports.deleteTrendingDestination = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const destination = await TrendingDestination.findByIdAndRemove(id);
+    const destination = await TrendingDestination.findByIdAndDelete(id);
 
     if (!destination) {
       return res.status(404).json({ msg: 'Destination not found' });

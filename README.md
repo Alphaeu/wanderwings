@@ -93,9 +93,8 @@ WonderWings is a comprehensive airline travel portal designed to provide a seaml
 ## Getting Started
 
 ### Prerequisites
-- Node.js and npm installed
+- Node.js 20.19 or newer and npm 10 or newer
 - MongoDB instance running
-- Redis instance running
 
 ### Installation
 1. Clone the repository:
@@ -104,17 +103,26 @@ WonderWings is a comprehensive airline travel portal designed to provide a seaml
    ```
 2. Navigate to the backend directory and install dependencies:
    ```bash
-   cd wonderwings-backend
+   cd wanderwings
    npm install
    ```
 
 ### Running the Application
-1. Start the backend server:
+1. Start the backend API:
    ```bash
    npm start
    ```
 
-2. Open your browser and navigate to http://localhost:3000.
+2. In another terminal, start the frontend:
+   ```bash
+   npm run dev:client
+   ```
+
+3. Open http://localhost:5173. The development server proxies `/api` requests to the backend at http://localhost:5000.
+
+Run `npm run build` to create the production frontend in `dist`. The Express server serves that build and handles client-side routes when it is present. `npm test` runs the frontend behavior tests.
+
+Flight search filters the currently published schedule in the browser because the API does not yet support search, pagination, seat inventory, or fare validation. Reservations support one traveler and store a seat preference. M-Pesa can initiate a provider prompt, but the backend does not yet receive settlement callbacks or record a paid status. The interface indicates these limits rather than treating a payment request as a completed payment.
 
 ### Payment Configuration
 Flight prices are charged in `PAYMENT_CURRENCY` (defaults to `KES`). Configure the relevant provider settings before enabling payments:

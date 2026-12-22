@@ -1,6 +1,7 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
+const path = require('path');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
@@ -41,6 +42,15 @@ app.use('/api/additional-services', additionalServicesRoutes); // New
 app.use('/api/loyalty', loyaltyRoutes); // New
 app.use('/api/customer-support', customerSupportRoutes); // New
 app.use('/api/trending-destinations', trendingDestinationsRoutes); // New
+
+const frontendDirectory = path.join(__dirname, 'dist');
+app.use(express.static(frontendDirectory));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  res.sendFile(path.join(frontendDirectory, 'index.html'), error => {
+    if (error) next();
+  });
+});
 
 // Error Handling Middleware
 app.use(errorHandler);

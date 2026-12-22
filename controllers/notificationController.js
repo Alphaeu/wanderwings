@@ -40,7 +40,7 @@ exports.getNotificationById = async (req, res) => {
 // Delete a notification
 exports.deleteNotification = async (req, res) => {
   try {
-    const notification = await Notification.findByIdAndRemove(req.params.id);
+    const notification = await Notification.findByIdAndDelete(req.params.id);
     if (!notification) {
       return res.status(404).json({ msg: 'Notification not found' });
     }
