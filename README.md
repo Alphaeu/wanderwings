@@ -108,6 +108,15 @@ WonderWings is a comprehensive airline travel portal designed to provide a seaml
    npm install
    ```
 
+### Database Configuration
+Set `MONGO_URI` in a local `.env` file before running the application. For example:
+
+```env
+MONGO_URI=mongodb://localhost:27017/wanderwings
+```
+
+Do not commit `.env` files or put credentials in deployment scripts. Configure production credentials using your hosting provider's environment-variable settings. Before running `deploy-heroku.sh`, provide its required credentials in the shell environment (`MONGO_URI`, `JWT_SECRET`, `STRIPE_SECRET_KEY`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`, `NETLIFY_AUTH_TOKEN`, and `REACT_APP_GOOGLE_MAPS_API_KEY`). If any credentials have previously been committed, revoke and replace them; removing them from the current revision does not remove them from Git history.
+
 ### Running the Application
 1. Start the backend server:
    ```bash
